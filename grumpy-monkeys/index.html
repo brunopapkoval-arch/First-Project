@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Grumpy Monkey's Coffee Nook · Norman Park</title>
+<title>Grumpy Monkey Coffee Nook · Norman Park</title>
 <meta name="description" content="Neighbourhood coffee nook on Hume St, Norman Park, Brisbane. Open from 5am weekdays. A free homebaked brownie with every coffee.">
 <!--
   Draft site. Details were compiled from public third-party listings
@@ -27,7 +27,7 @@
     --amber: #E6CBA8;
     --copper: #8B5A3C;
     --cyan: #D2A679;
-    --grad: linear-gradient(100deg, #FFFFFF, var(--amber) 40%, #B07A50);
+    --grad: linear-gradient(100deg, #FFFFFF, var(--amber) 25%, #B07A50 50%, var(--amber) 75%, #FFFFFF);
     --radius: 18px;
     --max: 1120px;
     --font: "Space Grotesk", system-ui, sans-serif;
@@ -204,7 +204,7 @@
       <li><a href="#reviews">Reviews</a></li>
       <li><a href="#visit">Visit</a></li>
     </ul>
-    <div class="nav-right"><span class="clock" id="clock" aria-label="Current time in Brisbane">BNE --:--</span><a class="nav-call" href="tel:+61475299855" aria-label="Call the cafe on 0475 299 855"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>Call</a></div>
+    <div class="nav-right"><span class="clock" id="clock" aria-label="Current time in Brisbane">BNE --:--</span><a class="nav-call" href="sms:+61475299855?&amp;body=Hi%20Grumpy%20Monkey%27s%2C%20I%27d%20like%20to%20order%3A%20" aria-label="Text your order to 0475 299 855"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Text order</a></div>
   </nav>
 </header>
 
@@ -218,14 +218,14 @@
 
     <div class="wrap">
       <div class="status fade-in" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking hours…</span></div>
-      <h1 id="headline">Good coffee, <span class="grad-text">grumpy</span> name.</h1>
+      <h1 id="headline">Grumpy Monkey <span class="grad-text">Coffee Nook</span></h1>
       <p class="lede fade-in" style="--d:650ms">A tiny neighbourhood coffee nook on Hume Street, Norman Park. Open from 5am for the early crowd, with a homebaked brownie on us with every coffee.</p>
       <div class="actions fade-in" style="--d:800ms">
         <a class="btn primary" href="https://www.google.com/maps/search/?api=1&query=Grumpy+Monkey%27s+Coffee+Nook+46+Hume+St+Norman+Park+QLD+4170" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           Get directions
         </a>
-        <a class="btn white" href="tel:+61475299855"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>Call 0475 299 855</a>
+        <a class="btn white" href="sms:+61475299855?&amp;body=Hi%20Grumpy%20Monkey%27s%2C%20I%27d%20like%20to%20order%3A%20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Text your order</a>
         <a class="btn" href="#menu">See the menu</a>
       </div>
 
@@ -249,8 +249,8 @@
 
   <div class="marquee" aria-hidden="true">
     <div class="track">
-      <span>Open 5am weekdays</span><span>Free brownie with every coffee</span><span>Norman Park, Brisbane</span><span>Dogs welcome</span><span>Bagels &amp; bircher</span>
-      <span>Open 5am weekdays</span><span>Free brownie with every coffee</span><span>Norman Park, Brisbane</span><span>Dogs welcome</span><span>Bagels &amp; bircher</span>
+      <span>Open 5am weekdays</span><span>Free brownie with every coffee</span><span>Norman Park, Brisbane</span><span>Text your order</span><span>Dogs welcome</span><span>Bagels &amp; bircher</span>
+      <span>Open 5am weekdays</span><span>Free brownie with every coffee</span><span>Norman Park, Brisbane</span><span>Text your order</span><span>Dogs welcome</span><span>Bagels &amp; bircher</span>
     </div>
   </div>
 
@@ -286,7 +286,7 @@
         </ul>
       </article>
     </div>
-    <p class="note reveal">// Prices and the full daily range are at the counter.</p>
+    <p class="note reveal">// Order ahead by text to 0475 299 855. Prices and the full daily range are at the counter.</p>
   </section>
 
   <section class="block wrap" id="hours" aria-labelledby="hours-title" style="padding-top:0">
@@ -331,7 +331,7 @@
       </div>
       <dl class="visit-grid">
         <div class="card reveal" style="--d:0ms"><dt>Address</dt><dd>2/46 Hume Street</dd><dd>Norman Park QLD 4170</dd></div>
-        <div class="card reveal" style="--d:120ms"><dt>Phone</dt><dd>0475 299 855</dd><dd><a class="btn white call" href="tel:+61475299855"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>Tap to call</a></dd></div>
+        <div class="card reveal" style="--d:120ms"><dt>Order by text</dt><dd>0475 299 855</dd><dd style="color:var(--muted);font-size:.9rem">Text orders only, no calls</dd><dd><a class="btn white call" href="sms:+61475299855?&amp;body=Hi%20Grumpy%20Monkey%27s%2C%20I%27d%20like%20to%20order%3A%20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Tap to text</a></dd></div>
         <div class="card reveal" style="--d:240ms"><dt>Parking</dt><dd>Easy side-street parking</dd></div>
       </dl>
     </div>
