@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grumpy Monkey's Coffee Nook · Norman Park</title>
+<meta name="description" content="Neighbourhood coffee nook on Hume St, Norman Park, Brisbane. Open from 5am weekdays. A free homebaked brownie with every coffee.">
+<!--
+  Draft site. Details were compiled from public third-party listings
+  (Yelp, Tripadvisor, Restaurant Guru, Love My Cafe, directory sites) in Nov 2026.
+  Confirm hours, menu and contact details with the cafe before going live.
+  No prices are shown because no reliable source listed them.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF7F0;
+    --surface: #FFFFFF;
+    --fg: #2B1D12;
+    --muted: #6B5A4C;
+    --line: #E8DDCD;
+    --primary: #92400E;
+    --on-primary: #FFFFFF;
+    --open: #2F6B3A;
+    --closed: #9A3412;
+    --radius: 14px;
+    --max: 1080px;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17110C; --surface: #211912; --fg: #F4EBDF; --muted: #BFAE9C;
+      --line: #3A2D22; --primary: #E8A060; --on-primary: #1B120B;
+      --open: #7FC98B; --closed: #F0A37A;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 400 1rem/1.6 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+  .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .brand { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; text-decoration: none; white-space: nowrap; }
+  .nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  .nav ul a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-size: .92rem; color: var(--muted); border-radius: 8px; transition: color .2s; }
+  .nav ul a:hover { color: var(--fg); }
+  @media (max-width: 640px) { .nav ul { display: none; } }
+
+  /* Hero */
+  .hero { padding: 96px 0 80px; }
+  .status { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .9rem; font-weight: 500; margin-bottom: 28px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .status[data-open="true"] .dot { background: var(--open); box-shadow: 0 0 0 4px color-mix(in srgb, var(--open) 20%, transparent); }
+  .status[data-open="false"] .dot { background: var(--closed); }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); max-width: 14ch; }
+  .hero p.lede { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--muted); max-width: 46ch; margin: 24px 0 36px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid var(--line); background: var(--surface); transition: transform .2s, background .2s; cursor: pointer; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Perks strip */
+  .perks { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .perk { padding: 28px 20px; display: flex; gap: 14px; align-items: flex-start; }
+  .perk + .perk { border-left: 1px solid var(--line); }
+  .perk svg { flex: none; width: 24px; height: 24px; color: var(--primary); margin-top: 2px; }
+  .perk strong { display: block; font-weight: 600; }
+  .perk span { color: var(--muted); font-size: .92rem; }
+  @media (max-width: 760px) { .perks { grid-template-columns: 1fr; } .perk + .perk { border-left: 0; border-top: 1px solid var(--line); } }
+
+  section.block { padding: 96px 0; }
+  .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+  .section-head h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
+  .section-head p { color: var(--muted); max-width: 40ch; margin: 0; }
+
+  /* Menu */
+  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+  .card h3 { font-size: 1.35rem; margin-bottom: 18px; }
+  .card ul { list-style: none; margin: 0; padding: 0; }
+  .card li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; padding-top: 0; }
+  .card li small { display: block; color: var(--muted); font-size: .85rem; }
+  .note { margin-top: 20px; font-size: .88rem; color: var(--muted); }
+
+  /* Hours */
+  .hours-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .hours-grid { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 14px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tr:first-child td { border-top: 0; }
+  td:last-child { text-align: right; color: var(--muted); }
+  tr.today td { color: var(--fg); font-weight: 600; }
+  tr.today td:first-child::after { content: "Today"; margin-left: 10px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--primary); }
+  .big { font-family: var(--font-display); font-size: 3.2rem; line-height: 1; }
+
+  /* Reviews */
+  .ratings { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 20px; }
+  .rating .big { margin-bottom: 6px; }
+  .rating span { color: var(--muted); font-size: .9rem; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .theme p { margin: 8px 0 0; color: var(--muted); }
+
+  /* Visit */
+  .visit { background: var(--surface); border-top: 1px solid var(--line); }
+  .visit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+  .visit dt { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .visit dd { margin: 0 0 4px; font-size: 1.1rem; }
+
+  footer { padding: 40px 0; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="#top">Grumpy Monkey's</a>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#hours">Hours</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking hours…</span></div>
+    <h1>Good coffee, grumpy name.</h1>
+    <p class="lede">A tiny neighbourhood coffee nook on Hume Street, Norman Park. Open from 5am for the early crowd, with a homebaked brownie on us with every coffee.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://www.google.com/maps/search/?api=1&query=Grumpy+Monkey%27s+Coffee+Nook+46+Hume+St+Norman+Park+QLD+4170" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        Get directions
+      </a>
+      <a class="btn" href="#menu">See the menu</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="perks">
+      <div class="perk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <div><strong>Open from 5am</strong><span>Weekdays 5am, weekends 6am</span></div>
+      </div>
+      <div class="perk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+        <div><strong>Free brownie</strong><span>Homebaked, with every coffee</span></div>
+      </div>
+      <div class="perk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5.2a2 2 0 1 0-4 0 2 2 0 0 0 4 0ZM18 5.2a2 2 0 1 0-4 0 2 2 0 0 0 4 0ZM21 10.2a2 2 0 1 0-4 0 2 2 0 0 0 4 0ZM7 10.2a2 2 0 1 0-4 0 2 2 0 0 0 4 0ZM12 13c-3 0-6 3.5-6 6 0 1.7 1.3 2 3 2 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.7 0 3-.3 3-2 0-2.5-3-6-6-6Z"/></svg>
+        <div><strong>Dogs &amp; kids welcome</strong><span>Puppacinos come with a dog biscuit</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="block wrap" id="menu" aria-labelledby="menu-title">
+    <div class="section-head">
+      <div><p class="eyebrow">Menu</p><h2 id="menu-title">Small menu, done well</h2></div>
+      <p>Coffee first, then something good to go with it.</p>
+    </div>
+    <div class="menu">
+      <article class="card">
+        <h3>Coffee &amp; drinks</h3>
+        <ul>
+          <li>Espresso coffee<small>The thing people come back for</small></li>
+          <li>Iced coffee</li>
+          <li>Teas</li>
+          <li>Smoothies</li>
+          <li>Puppacino<small>For the dog, with a biscuit</small></li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Breakfast</h3>
+        <ul>
+          <li>Bagels</li>
+          <li>Avocado toast</li>
+          <li>Bircher muesli</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>From the oven</h3>
+        <ul>
+          <li>Homebaked brownie<small>Free with every coffee</small></li>
+          <li>Slices &amp; baked treats<small>Changes daily</small></li>
+        </ul>
+      </article>
+    </div>
+    <p class="note">Prices and the full daily range are at the counter.</p>
+  </section>
+
+  <section class="block wrap" id="hours" aria-labelledby="hours-title" style="padding-top:0">
+    <div class="section-head">
+      <div><p class="eyebrow">Hours</p><h2 id="hours-title">Early starts, every day</h2></div>
+      <p>Closed only on Christmas Day and New Year's Day.</p>
+    </div>
+    <div class="hours-grid">
+      <div class="card">
+        <table aria-label="Opening hours">
+          <tbody id="hours-table"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <p class="eyebrow">Earliest coffee</p>
+        <p class="big">5:00am</p>
+        <p style="color:var(--muted);margin:14px 0 0">Monday to Friday. Weekends from 6am. Doors close at midday.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="reviews" aria-labelledby="reviews-title" style="padding-top:0">
+    <div class="section-head">
+      <div><p class="eyebrow">Reviews</p><h2 id="reviews-title">What locals say</h2></div>
+      <p>Hundreds of reviews across the usual sites.</p>
+    </div>
+    <div class="ratings">
+      <div class="card rating"><p class="big">4.8</p><span>Restaurant Guru · about 400 reviews</span></div>
+      <div class="card rating"><p class="big">4.7</p><span>Google · about 352 reviews</span></div>
+      <div class="card rating"><p class="big">4.6</p><span>Chamber of Commerce · 237 reviews</span></div>
+    </div>
+    <div class="themes">
+      <div class="card theme"><h3>The coffee</h3><p>The most common praise by far.</p></div>
+      <div class="card theme"><h3>Fast, friendly service</h3><p>Busy at peak times, but the line moves.</p></div>
+      <div class="card theme"><h3>Easy with kids &amp; dogs</h3><p>Families and dog walkers are regulars. Park on the side street.</p></div>
+    </div>
+  </section>
+
+  <section class="block visit" id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><p class="eyebrow">Visit</p><h2 id="visit-title">Find the nook</h2></div>
+      </div>
+      <dl class="visit-grid">
+        <div><dt>Address</dt><dd>2/46 Hume Street</dd><dd>Norman Park QLD 4170</dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+61475299855">0475 299 855</a></dd></div>
+        <div><dt>Parking</dt><dd>Easy side-street parking</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Grumpy Monkey's Coffee Nook · Norman Park, Brisbane</span>
+    <span>Ratings as listed on third-party sites, Nov 2026.</span>
+  </div>
+</footer>
+
+<script>
+  // Hours in Brisbane time (AEST, no daylight saving). [open, close] in minutes.
+  const HOURS = { 1:[300,720], 2:[300,720], 3:[300,720], 4:[300,720], 5:[300,720], 6:[360,720], 0:[360,720] };
+  const NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const ORDER = [1,2,3,4,5,6,0];
+  const fmt = m => { const h = Math.floor(m/60), mm = m%60; const ap = h >= 12 ? "pm" : "am"; const hh = h%12 || 12; return mm ? `${hh}:${String(mm).padStart(2,"0")}${ap}` : `${hh}${ap}`; };
+
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Brisbane", weekday: "short", hour: "numeric", minute: "numeric", month: "numeric", day: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(p => [p.type, p.value]));
+  const day = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(parts.weekday);
+  const mins = Number(parts.hour) * 60 + Number(parts.minute);
+  const holiday = (parts.month === "12" && parts.day === "25") || (parts.month === "1" && parts.day === "1");
+
+  const tbody = document.getElementById("hours-table");
+  ORDER.forEach(d => {
+    const tr = document.createElement("tr");
+    if (d === day) tr.className = "today";
+    tr.innerHTML = `<td>${NAMES[d]}</td><td>${fmt(HOURS[d][0])} – ${fmt(HOURS[d][1])}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const status = document.getElementById("status"), text = document.getElementById("status-text");
+  const [o, c] = HOURS[day];
+  if (!holiday && mins >= o && mins < c) {
+    status.dataset.open = "true"; text.textContent = `Open now · until ${fmt(c)}`;
+  } else {
+    status.dataset.open = "false";
+    let next = holiday || mins >= c ? (day + 1) % 7 : day;
+    const when = next === day ? "today" : (next === (day + 1) % 7 ? "tomorrow" : NAMES[next]);
+    text.textContent = `Closed · opens ${when} at ${fmt(HOURS[next][0])}`;
+  }
+</script>
+</body>
+</html>
