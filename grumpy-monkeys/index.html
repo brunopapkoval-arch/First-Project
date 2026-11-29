@@ -12,6 +12,7 @@
   Confirm hours, menu and contact details with the cafe before going live.
   No prices are shown because no reliable source listed them.
 -->
+<script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -95,7 +96,7 @@
   .btn.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.3) 50%, transparent 70%); transform: translateX(-120%); transition: transform .8s var(--ease); }
   .btn.primary:hover::after { transform: translateX(120%); }
   .btn svg { width: 18px; height: 18px; }
-  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0ms); }
+  .js .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0ms); }
   .loaded .fade-in { opacity: 1; transform: none; }
 
   .scroll-cue { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; width: 24px; height: 38px; border: 1px solid var(--line); border-radius: 12px; }
@@ -111,7 +112,7 @@
   @keyframes marquee { to { transform: translateX(-50%); } }
 
   /* Reveal on scroll */
-  .reveal { opacity: 0; transform: translateY(40px); filter: blur(6px); transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); transition-delay: var(--d, 0ms); }
+  .js .reveal { opacity: 0; transform: translateY(40px); filter: blur(6px); transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); transition-delay: var(--d, 0ms); }
   .reveal.in { opacity: 1; transform: none; filter: none; }
 
   section.block { padding: 120px 0; position: relative; }
@@ -217,7 +218,7 @@
     <div class="noise" aria-hidden="true"></div>
 
     <div class="wrap">
-      <div class="status fade-in" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking hours…</span></div>
+      <div class="status fade-in" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Open daily · from 5am weekdays</span></div>
       <h1 id="headline">Grumpy Monkey <span class="grad-text">Coffee Nook</span></h1>
       <p class="lede fade-in" style="--d:650ms">A tiny neighbourhood coffee nook on Hume Street, Norman Park. Open from 5am for the early crowd, with a homebaked brownie on us with every coffee.</p>
       <div class="actions fade-in" style="--d:800ms">
@@ -296,7 +297,15 @@
     </div>
     <div class="hours-grid">
       <div class="card reveal">
-        <table aria-label="Opening hours"><tbody id="hours-table"></tbody></table>
+        <table aria-label="Opening hours"><tbody id="hours-table">
+            <tr data-day="1"><td>Monday</td><td>5am – 12pm</td></tr>
+            <tr data-day="2"><td>Tuesday</td><td>5am – 12pm</td></tr>
+            <tr data-day="3"><td>Wednesday</td><td>5am – 12pm</td></tr>
+            <tr data-day="4"><td>Thursday</td><td>5am – 12pm</td></tr>
+            <tr data-day="5"><td>Friday</td><td>5am – 12pm</td></tr>
+            <tr data-day="6"><td>Saturday</td><td>6am – 12pm</td></tr>
+            <tr data-day="0"><td>Sunday</td><td>6am – 12pm</td></tr>
+          </tbody></table>
       </div>
       <div class="card reveal" style="--d:120ms">
         <div class="ring" aria-hidden="true"></div>
@@ -313,9 +322,9 @@
       <p>Hundreds of reviews across the usual sites.</p>
     </div>
     <div class="ratings">
-      <div class="card rating reveal" style="--d:0ms"><p class="big" data-count="4.8">0.0</p><span>Restaurant Guru · ~400 reviews</span><div class="bar"><i style="--w:96%"></i></div></div>
-      <div class="card rating reveal" style="--d:120ms"><p class="big" data-count="4.7">0.0</p><span>Google · ~352 reviews</span><div class="bar"><i style="--w:94%"></i></div></div>
-      <div class="card rating reveal" style="--d:240ms"><p class="big" data-count="4.6">0.0</p><span>Chamber of Commerce · 237 reviews</span><div class="bar"><i style="--w:92%"></i></div></div>
+      <div class="card rating reveal" style="--d:0ms"><p class="big" data-count="4.8">4.8</p><span>Restaurant Guru · ~400 reviews</span><div class="bar"><i style="--w:96%"></i></div></div>
+      <div class="card rating reveal" style="--d:120ms"><p class="big" data-count="4.7">4.7</p><span>Google · ~352 reviews</span><div class="bar"><i style="--w:94%"></i></div></div>
+      <div class="card rating reveal" style="--d:240ms"><p class="big" data-count="4.6">4.6</p><span>Chamber of Commerce · 237 reviews</span><div class="bar"><i style="--w:92%"></i></div></div>
     </div>
     <div class="themes">
       <div class="card theme reveal" style="--d:0ms"><h3>The coffee</h3><p>The most common praise by far.</p></div>
@@ -350,8 +359,6 @@
 
   // ---- Hours (Brisbane time, AEST, no daylight saving). [open, close] in minutes.
   const HOURS = { 1:[300,720], 2:[300,720], 3:[300,720], 4:[300,720], 5:[300,720], 6:[360,720], 0:[360,720] };
-  const NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-  const ORDER = [1,2,3,4,5,6,0];
   const fmt = m => { const h = Math.floor(m/60), mm = m%60; const ap = h >= 12 ? "pm" : "am"; const hh = h%12 || 12; return mm ? `${hh}:${String(mm).padStart(2,"0")}${ap}` : `${hh}${ap}`; };
   const bne = () => Object.fromEntries(new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Brisbane", weekday: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", month: "numeric", day: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(p => [p.type, p.value]));
 
@@ -360,13 +367,8 @@
   const mins = Number(parts.hour) * 60 + Number(parts.minute);
   const holiday = (parts.month === "12" && parts.day === "25") || (parts.month === "1" && parts.day === "1");
 
-  const tbody = document.getElementById("hours-table");
-  ORDER.forEach(d => {
-    const tr = document.createElement("tr");
-    if (d === day) tr.className = "today";
-    tr.innerHTML = `<td>${NAMES[d]}</td><td>${fmt(HOURS[d][0])} – ${fmt(HOURS[d][1])}</td>`;
-    tbody.appendChild(tr);
-  });
+  const todayRow = document.querySelector(`#hours-table tr[data-day="${day}"]`);
+  if (todayRow) todayRow.className = "today";
 
   const status = document.getElementById("status"), text = document.getElementById("status-text");
   const [o, c] = HOURS[day];
@@ -423,6 +425,8 @@
     };
     requestAnimationFrame(step);
   };
+  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach(el => { el.classList.add("in"); const n = el.querySelector("[data-count]"); if (n) n.textContent = n.dataset.count; }); }
+  else {
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => {
       if (!en.isIntersecting) return;
@@ -433,6 +437,7 @@
     });
   }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  }
 
   // ---- Scroll progress bar
   const bar = document.getElementById("progress");
