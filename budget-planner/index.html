@@ -173,7 +173,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         <div class="kpi"><p>Left over</p><strong class="mono g" id="kLeft">$0</strong></div>
       </div>
       <div class="rows" id="rows"></div>
-      <div class="hud-foot"><span id="flag" class="flag"></span><span>Sample figures, AUD, paid fortnightly</span></div>
     </div>
   </div>
 </header>
@@ -280,7 +279,6 @@ function render(){
   });
   const spent=m.cats.reduce((s,c)=>s+c[2],0);
   tween($('kIn'),m.inc);tween($('kOut'),spent);tween($('kLeft'),m.inc-spent);
-  $('flag').textContent=m.pays===3?'⚡ 3 paydays this month':'2 paydays this month';
 }
 $('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.m;render()}});
 render();
