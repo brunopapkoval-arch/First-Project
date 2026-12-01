@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>2027 Budget Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A one-file budget planner for Excel and Google Sheets. Log as you go, no monthly resets. A$12.">
@@ -141,6 +146,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+</head>
+<body>
 
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>Liquidity Lab</a>
@@ -329,3 +336,5 @@ const faq=[
 $('faqList').innerHTML=faq.map((f,i)=>`<details${i===0?' open':''}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 }
 </script>
+</body>
+</html>
