@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>2027 Budget Planner</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23030503'/%3E%3Cpath d='M16 3C16 3 6 14 6 20.5a10 10 0 0 0 20 0C26 14 16 3 16 3Z' fill='%2339ff14'/%3E%3Cg fill='%23030503'%3E%3Crect x='10.5' y='21' width='3' height='5' rx='1'/%3E%3Crect x='14.5' y='17' width='3' height='9' rx='1'/%3E%3Crect x='18.5' y='13' width='3' height='13' rx='1'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A one-file budget planner for Excel and Google Sheets. Log as you go, no monthly resets. A$12.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +36,15 @@ nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
 nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .logo{font:800 17px Sora,sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
-.logo i{width:14px;height:14px;border-radius:3px;background:var(--neon);box-shadow:0 0 14px var(--neon)}
+.logo svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 8px rgba(57,255,20,.55))}
+.logo .bar{transform-box:fill-box;transform-origin:50% 100%;animation:rise 1.2s cubic-bezier(.2,.8,.2,1) both}
+.logo .bar:nth-child(2){animation-delay:.12s}
+.logo .bar:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{transform:scaleY(0)}}
+.logo span b{font-weight:800;color:var(--neon)}
+.logo span{font-weight:600}
+footer .logo{font-size:15px}
+footer .logo svg{width:24px;height:24px}
 nav .links{display:flex;gap:22px;margin-left:auto;font-size:15px;color:var(--mute)}
 nav .links a{text-decoration:none}
 nav .links a:hover{color:var(--ink)}
@@ -150,7 +159,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <body>
 
 <nav><div class="wrap">
-  <a class="logo" href="#top"><i></i>Liquidity Lab</a>
+  <a class="logo" href="#top" aria-label="Liquidity Lab home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C16 2 5 14 5 20.5a11 11 0 0 0 22 0C27 14 16 2 16 2Z" fill="#39ff14"/><g fill="#030503"><rect class="bar" x="10.5" y="21" width="3" height="6" rx="1"/><rect class="bar" x="14.5" y="16.5" width="3" height="10.5" rx="1"/><rect class="bar" x="18.5" y="12" width="3" height="15" rx="1"/></g></svg><span><b>Liquidity</b> Lab</span></a>
   <div class="links"><a href="#inside">What's inside</a><a href="#how">How it works</a><a href="#calc">Bills calculator</a><a href="#faq">FAQ</a></div>
   <a class="btn primary sm" href="https://liquiditylab.gumroad.com/l/budget-planner">Get it for A$12</a>
 </div></nav>
@@ -243,7 +252,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 </div></section>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>© 2026 Liquidity Lab</span>
+  <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C16 2 5 14 5 20.5a11 11 0 0 0 22 0C27 14 16 2 16 2Z" fill="#39ff14"/><g fill="#030503"><rect x="10.5" y="21" width="3" height="6" rx="1"/><rect x="14.5" y="16.5" width="3" height="10.5" rx="1"/><rect x="18.5" y="12" width="3" height="15" rx="1"/></g></svg><span><b>Liquidity</b> Lab © 2026</span></span>
   <span>Sold through Gumroad. Questions? Reply to your Gumroad receipt.</span>
 </div></footer>
 
