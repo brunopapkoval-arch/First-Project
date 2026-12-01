@@ -1,0 +1,333 @@
+<title>2027 Budget Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A one-file budget planner for Excel and Google Sheets. Log as you go, no monthly resets. A$12.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product landing page, confident and technical
+   IDEA a live instrument panel: the spreadsheet as a glowing heads-up display
+   PICTURE the Month View drawn as a HUD: planned vs actual bars filling, counters ticking
+   COLOUR black ground, white ink, neon green #39ff14 for primary actions and live values, dim green-grey neutrals
+   TYPE Sora 800 display + Inter text, JetBrains Mono for figures
+   LAYOUT laptop: title and buy button left, HUD panel right over a moving grid; phone: title, HUD, buttons stacked */
+:root{color-scheme:dark;--bg:#030503;--panel:#0a0f0a;--line:#1c2a1c;--ink:#f2f7f2;--mute:#9aac9a;--neon:#39ff14;--neon2:#b6ff9e;--warn:#ff5d73}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4.4vw,48px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));position:relative}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.g{color:var(--neon)}
+p{margin:0}
+.lead{color:var(--mute);font-size:18px;max-width:56ch}
+
+/* nav */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{font:800 17px Sora,sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:14px;border-radius:3px;background:var(--neon);box-shadow:0 0 14px var(--neon)}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:15px;color:var(--mute)}
+nav .links a{text-decoration:none}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:720px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:700 16px Sora,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn:hover{border-color:var(--neon);color:var(--neon)}
+.btn:focus-visible{outline:2px solid var(--neon);outline-offset:3px}
+.btn.primary{background:var(--neon);color:#031003;border-color:var(--neon);box-shadow:0 0 0 0 rgba(57,255,20,.55),0 0 28px rgba(57,255,20,.45);animation:pulse 2.6s infinite}
+.btn.primary:hover{transform:translateY(-2px);color:#031003;box-shadow:0 0 44px rgba(57,255,20,.75)}
+.btn.primary:active{transform:translateY(0)}
+.btn.sm{min-height:40px;padding:0 18px;font-size:14px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(57,255,20,.5),0 0 28px rgba(57,255,20,.4)}70%{box-shadow:0 0 0 14px rgba(57,255,20,0),0 0 28px rgba(57,255,20,.4)}100%{box-shadow:0 0 0 0 rgba(57,255,20,0),0 0 28px rgba(57,255,20,.4)}}
+
+/* hero */
+.hero{overflow:hidden;padding-block:clamp(40px,6vw,88px)}
+.grid-bg{position:absolute;inset:-40% -10% 0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;transform:perspective(700px) rotateX(58deg);transform-origin:50% 0;mask-image:linear-gradient(to bottom,transparent,#000 40%,transparent 95%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%,transparent 95%);animation:gridmove 6s linear infinite;opacity:.7;z-index:0;pointer-events:none}
+@keyframes gridmove{to{background-position:0 56px}}
+.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(57,255,20,.18),transparent 65%);right:-120px;top:-80px;pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;gap:clamp(32px,5vw,64px);align-items:center}
+@media(min-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.hero h1{font-size:clamp(42px,6.4vw,80px);font-weight:800;margin-block:18px 22px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--neon2);border:1px solid color-mix(in srgb,var(--neon) 40%,transparent);padding:6px 14px;border-radius:999px;background:rgba(57,255,20,.06)}
+.chip b{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;align-items:center}
+.price{font:800 30px Sora,sans-serif}
+.price small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;color:var(--mute);font-size:15px}
+.facts span::before{content:"✓ ";color:var(--neon)}
+
+/* HUD */
+.hud{position:relative;background:linear-gradient(160deg,#0c140c,#060906);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,26px);box-shadow:0 0 0 1px rgba(57,255,20,.08),0 30px 80px -30px rgba(57,255,20,.35)}
+.hud::after{content:"";position:absolute;left:0;right:0;height:80px;top:-80px;background:linear-gradient(to bottom,transparent,rgba(57,255,20,.07),transparent);animation:scan 5s linear infinite;pointer-events:none}
+.hud{overflow:hidden}
+@keyframes scan{to{top:110%}}
+.hud-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.hud-top h3{font-size:17px}
+.sel{display:flex;gap:4px;background:#000;border:1px solid var(--line);border-radius:999px;padding:3px}
+.sel button{border:0;background:none;color:var(--mute);font:600 13px Inter,sans-serif;padding:6px 11px;border-radius:999px;cursor:pointer;min-height:32px}
+.sel button[aria-pressed=true]{background:var(--neon);color:#031003}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:#000;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi p{font-size:13px;color:var(--mute)}
+.kpi strong{display:block;font-size:clamp(17px,2.1vw,23px);margin-top:2px;white-space:nowrap}
+.rows{display:grid;gap:11px}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
+.track{position:relative;height:10px;border-radius:999px;background:#0f1a0f;overflow:hidden}
+.track .plan{position:absolute;inset:0 auto 0 0;background:#1f331f;border-radius:999px}
+.track .act{position:absolute;inset:0 auto 0 0;background:var(--neon);border-radius:999px;box-shadow:0 0 12px var(--neon);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.track .act.over{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+.row .v{white-space:nowrap;color:var(--mute);font-size:13px;text-align:right;min-width:7.5em}
+.hud-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--mute)}
+.flag{color:var(--neon2)}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;order:3}.kpi strong{font-size:16px}}
+
+/* marquee */
+.marq{border-block:1px solid var(--line);overflow:hidden;padding-block:14px;white-space:nowrap;color:var(--mute)}
+.marq div{display:inline-flex;gap:34px;animation:marq 40s linear infinite;padding-left:34px}
+.marq span::before{content:"◆ ";color:var(--neon);font-size:11px;vertical-align:2px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* sheets */
+.head{display:grid;gap:14px;margin-bottom:40px}
+@media(min-width:900px){.head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}}
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .25s,transform .25s,box-shadow .25s}
+.card:hover{border-color:color-mix(in srgb,var(--neon) 55%,transparent);transform:translateY(-4px);box-shadow:0 18px 40px -24px rgba(57,255,20,.5)}
+.card .tab{font-size:13px;color:var(--neon);margin-bottom:12px}
+.card p{color:var(--mute);margin-top:8px;font-size:15px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.step{padding:26px;border-right:1px solid var(--line);position:relative}
+.step:last-child{border-right:0}
+.step .n{font:800 46px Sora,sans-serif;color:transparent;-webkit-text-stroke:1px var(--neon);display:block;margin-bottom:10px}
+.step p{color:var(--mute);margin-top:8px;font-size:15px}
+@media(max-width:960px){.step{border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}}
+
+/* calculator */
+.calc{display:grid;gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,36px)}
+@media(min-width:860px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field label{font-size:14px;color:var(--mute)}
+.field input,.field select{font:16px Inter,sans-serif;background:#000;color:var(--ink);border:1px solid #2b3d2b;border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
+.field input:focus,.field select:focus{outline:2px solid var(--neon);outline-offset:1px;border-color:var(--neon)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.out{background:#000;border:1px solid color-mix(in srgb,var(--neon) 35%,transparent);border-radius:16px;padding:24px}
+.out p{color:var(--mute);font-size:15px}
+.big{font:800 clamp(44px,6vw,68px)/1 Sora,sans-serif;color:var(--neon);text-shadow:0 0 24px rgba(57,255,20,.5);margin:8px 0 10px;white-space:nowrap}
+.out .sum{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:860px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 20px}
+details[open]{border-color:color-mix(in srgb,var(--neon) 40%,transparent)}
+summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--neon);font-size:22px;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);padding-bottom:16px}
+
+/* final */
+.final{text-align:left;border:1px solid color-mix(in srgb,var(--neon) 40%,transparent);border-radius:24px;padding:clamp(28px,5vw,60px);background:radial-gradient(ellipse at 100% 0,rgba(57,255,20,.16),transparent 60%),var(--panel);display:grid;gap:24px;align-items:center}
+@media(min-width:860px){.final{grid-template-columns:minmax(0,1fr) auto}}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>Liquidity Lab</a>
+  <div class="links"><a href="#inside">What's inside</a><a href="#how">How it works</a><a href="#calc">Bills calculator</a><a href="#faq">FAQ</a></div>
+  <a class="btn primary sm" href="https://liquiditylab.gumroad.com/l/budget-planner">Get it for A$12</a>
+</div></nav>
+
+<header class="band hero" id="top">
+  <div class="grid-bg"></div><div class="glow"></div>
+  <div class="wrap">
+    <div>
+      <span class="chip"><b></b>2027 edition, ready now</span>
+      <h1>See every dollar of 2027 <span class="g">before</span> it's spent.</h1>
+      <p class="lead">One spreadsheet for the whole year. Log a payment, and it lands in the right month by itself. No tabs to copy, nothing to reset.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://liquiditylab.gumroad.com/l/budget-planner">Get the planner →</a>
+        <a class="btn" href="#inside">See what's inside</a>
+      </div>
+      <div class="facts"><span>Excel 2016+ &amp; Google Sheets</span><span>Start any month</span><span>Instant download</span></div>
+    </div>
+
+    <div class="hud" aria-label="Preview of the Month View sheet">
+      <div class="hud-top">
+        <h3>Month View</h3>
+        <div class="sel" id="months" role="group" aria-label="Pick a month"></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><p>Income</p><strong class="mono" id="kIn">$0</strong></div>
+        <div class="kpi"><p>Spent</p><strong class="mono" id="kOut">$0</strong></div>
+        <div class="kpi"><p>Left over</p><strong class="mono g" id="kLeft">$0</strong></div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="hud-foot"><span id="flag" class="flag"></span><span>Sample figures, AUD, paid fortnightly</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="marq" aria-hidden="true"><div id="marq"></div></div>
+
+<section class="band" id="inside"><div class="wrap">
+  <div class="head">
+    <h2>Eight sheets.<br>One job each.</h2>
+    <p class="lead">Cream cells are yours to type in. Everything else does the maths, so the planner stays tidy all year.</p>
+  </div>
+  <div class="sheets" id="sheets"></div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <div class="head">
+    <h2>Set up in one sitting.</h2>
+    <p class="lead">Four steps, then it's just logging payments as they happen. A refund? Log it as a negative amount in the same category.</p>
+  </div>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band" id="calc"><div class="wrap">
+  <div class="calc">
+    <div>
+      <h2>How much should you put aside each payday?</h2>
+      <p class="lead" style="margin:14px 0 26px">The Bills sheet answers this for every regular bill. Try one here.</p>
+      <div class="field"><label for="bAmt">Bill amount (A$)</label><input id="bAmt" type="number" inputmode="decimal" min="0" step="1" value="480"></div>
+      <div class="two">
+        <div class="field"><label for="bFreq">Bill comes</label>
+          <select id="bFreq"><option value="52">Weekly</option><option value="26">Fortnightly</option><option value="12">Monthly</option><option value="4" selected>Quarterly</option><option value="2">Every 6 months</option><option value="1">Yearly</option></select></div>
+        <div class="field"><label for="pFreq">You're paid</label>
+          <select id="pFreq"><option value="52">Weekly</option><option value="26" selected>Fortnightly</option><option value="12">Monthly</option></select></div>
+      </div>
+    </div>
+    <div class="out" aria-live="polite">
+      <p>Put aside each payday</p>
+      <div class="big mono" id="perPay">$0</div>
+      <p>That's <strong class="mono" id="perMonth" style="color:var(--ink)">$0</strong> a month, so the bill never catches you short.</p>
+      <p class="sum mono" id="sum"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <div class="head"><h2>Questions</h2></div>
+  <div class="faq" id="faqList"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="final">
+    <div>
+      <h2>Your whole year, in one file.</h2>
+      <p class="lead" style="margin-top:14px">Pay once, use it all of 2027. Works on a laptop, and in the Google Sheets app for quick entries on your phone.</p>
+    </div>
+    <div style="display:grid;gap:10px;justify-items:start">
+      <span class="price">A$12<small>one-off</small></span>
+      <a class="btn primary" href="https://liquiditylab.gumroad.com/l/budget-planner">Get the planner →</a>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2027 Liquidity Lab</span>
+  <span>Sold through Gumroad. Questions? Reply to your Gumroad receipt.</span>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-AU');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const months={
+  Jan:{inc:6600,pays:2,cats:[['Rent / mortgage',2400,2400],['Groceries',800,742],['Eating out',250,310],['Fuel & transport',300,268],['Subscriptions',90,90],['Holiday fund',400,400]]},
+  Feb:{inc:6600,pays:2,cats:[['Rent / mortgage',2400,2400],['Groceries',800,688],['Eating out',250,164],['Fuel & transport',300,281],['Subscriptions',90,104],['Holiday fund',400,400]]},
+  Mar:{inc:9900,pays:3,cats:[['Rent / mortgage',2400,2400],['Groceries',800,815],['Eating out',250,198],['Fuel & transport',300,242],['Subscriptions',90,90],['Holiday fund',400,1200]]},
+  Apr:{inc:6600,pays:2,cats:[['Rent / mortgage',2400,2400],['Groceries',800,604],['Eating out',250,121],['Fuel & transport',300,190],['Subscriptions',90,90],['Holiday fund',400,400]]}
+};
+let cur='Mar';
+
+function tween(el,to){
+  const from=+el.dataset.v||0;el.dataset.v=to;
+  if(reduce){el.textContent=fmt(to);return}
+  const t0=performance.now(),d=900;
+  const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-(1-p)**3;el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+
+function render(){
+  const m=months[cur];
+  $('months').innerHTML=Object.keys(months).map(k=>`<button type="button" aria-pressed="${k===cur}" data-m="${k}">${k}</button>`).join('');
+  const max=Math.max(...m.cats.map(c=>Math.max(c[1],c[2])));
+  if(!$('rows').children.length){
+    $('rows').innerHTML=m.cats.map((c,i)=>`<div class="row"><span>${c[0]}</span><div class="track"><div class="plan"></div><div class="act" style="width:0"></div></div><span class="v mono"></span></div>`).join('');
+  }
+  [...$('rows').children].forEach((r,i)=>{
+    const [name,plan,act]=m.cats[i];
+    r.firstElementChild.textContent=name;
+    r.querySelector('.plan').style.width=(plan/max*100)+'%';
+    const a=r.querySelector('.act');a.classList.toggle('over',act>plan);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.width=(act/max*100)+'%'}));
+    r.querySelector('.v').textContent=fmt(act)+' / '+fmt(plan);
+  });
+  const spent=m.cats.reduce((s,c)=>s+c[2],0);
+  tween($('kIn'),m.inc);tween($('kOut'),spent);tween($('kLeft'),m.inc-spent);
+  $('flag').textContent=m.pays===3?'⚡ 3 paydays this month':'2 paydays this month';
+}
+$('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.m;render()}});
+render();
+let auto=reduce?null:setInterval(()=>{const k=Object.keys(months);cur=k[(k.indexOf(cur)+1)%k.length];render()},4200);
+$('months').addEventListener('pointerdown',()=>{clearInterval(auto);auto=null});
+
+const cats=['Pay','Rent / mortgage','Electricity & gas','Groceries','Eating out & takeaway','Fuel & transport','Insurance','Subscriptions','Kids & pets','Travel & holidays','Emergency fund','House deposit','Holiday fund','Phone & internet','Health & medical','Gifts & occasions'];
+$('marq').innerHTML=[...cats,...cats].map(c=>`<span>${c}</span>`).join('');
+
+const sheets=[
+  ['Start Here','A four-step guide and the few rules worth knowing. Read it once.'],
+  ['Setup','Your currency, how often you\'re paid, take-home pay and a monthly budget for each category.'],
+  ['Log','About 1,500 rows. Date, description, category, amount. Each entry files itself into the right month.'],
+  ['Month View','Pick a month from the dropdown: planned against actual for every category. Extra-payday months are flagged.'],
+  ['Year View','All twelve months side by side, with a chart of where the year is heading.'],
+  ['Bills','List regular bills once. See the monthly cost, what to put aside each pay, and days until each is due.'],
+  ['Goals & Debt','Savings and debt categories fill progress bars as you log payments.'],
+  ['Lists','The categories behind every dropdown. Rename or add your own.']
+];
+$('sheets').innerHTML=sheets.map((s,i)=>`<article class="card"><div class="tab mono">Sheet ${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></article>`).join('');
+
+const steps=[
+  ['Setup','Enter your currency, pay frequency, take-home pay and a recent payday.'],
+  ['Bills','List regular bills once. You\'ll see exactly how much to put aside each pay.'],
+  ['Log','Add each payment as it happens. That\'s the only regular job.'],
+  ['Review','Month View for planned vs actual, Year View for the big picture.']
+];
+$('steps').innerHTML=steps.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+
+function calc(){
+  const amt=Math.max(0,parseFloat($('bAmt').value)||0),bf=+$('bFreq').value,pf=+$('pFreq').value;
+  const yr=amt*bf;
+  $('perPay').textContent='$'+(yr/pf).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('perMonth').textContent='$'+(yr/12).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('sum').textContent=`${fmt(amt)} × ${bf} a year = ${fmt(yr)} ÷ ${pf} paydays`;
+}
+['bAmt','bFreq','pFreq'].forEach(id=>$(id).addEventListener('input',calc));calc();
+
+const faq=[
+  ['Does it work in Google Sheets?','Yes. Upload the file to Google Drive, open it, then choose File → Save as Google Sheets. The Google Sheets phone app is handy for quick Log entries.'],
+  ['Can I start in the middle of the year?','Yes. Start any month. Entries are filed by date, so months you didn\'t use just stay empty.'],
+  ['Do I have to reset it each month?','No. You never clear or reset anything. Pick a month in Month View and it shows that month.'],
+  ['I\'m paid weekly or fortnightly. Does it cope?','Yes. Pay is planned from your schedule, and months with an extra payday are flagged so you can decide what to do with it.'],
+  ['Does it connect to my bank?','No. It works only with the numbers you enter, so nothing leaves your computer or Google account.'],
+  ['Which currency does it use?','Any. Type AUD, USD, GBP, NZD, CAD, EUR or another code on the Setup sheet.'],
+  ['What if something doesn\'t work?','Reply to your Gumroad receipt and we\'ll sort it out.']
+];
+$('faqList').innerHTML=faq.map((f,i)=>`<details${i===0?' open':''}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+}
+</script>
