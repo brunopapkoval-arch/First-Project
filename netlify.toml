@@ -1,3 +1,4 @@
+# Budget planner at the site root, Coffee Nook site at /grumpy-monkey-coffee-nook/
 [build]
-  publish = "budget-planner"
-  command = ""
+  publish = "dist"
+  command = "rm -rf dist && mkdir dist && cp -R budget-planner/. dist/ && cp -R grumpy-monkey-coffee-nook dist/"
