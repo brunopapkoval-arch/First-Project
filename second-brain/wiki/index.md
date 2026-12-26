@@ -1,6 +1,6 @@
 # Index
 
-22 pages, 55 links. Built by `tools/brain.mjs`.
+21 pages, 52 links. Built by `tools/brain.mjs`.
 
 ## Projects
 
@@ -36,5 +36,4 @@
 ## Questions
 
 - [[are-the-ratings-current|Are the ratings current?]]: The Google rating on the site is dated October 2026.
-- [[has-the-cafe-approved-the-site|Has the café approved the site?]]: The café asked for the plainer design, but its approval of the finished site is not recorded.
 - [[is-the-live-site-right|Is the live site right?]]: The new home page setup has not been checked on the live address.
