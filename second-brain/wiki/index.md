@@ -1,6 +1,6 @@
 # Index
 
-23 pages, 58 links. Built by `tools/brain.mjs`.
+22 pages, 56 links. Built by `tools/brain.mjs`.
 
 ## Projects
 
@@ -22,7 +22,7 @@
 - [[coffee-nook-is-home-page|Coffee Nook is the home page]]: 26 Dec 2026: the Coffee Nook site became the home page.
 - [[no-price-note|No price note under the menu]]: 27 Nov 2026: the note about prices and ordering was removed from under the menu.
 - [[one-cafe-site|Only the Norman Park site]]: 27 Nov 2026: the site for a different Grumpy Monkey, in Southampton, was removed.
-- [[plainer-design|Plainer design]]: 7 Dec 2026: the playful elements were removed for a plainer, factual site.
+- [[plainer-design|Plainer design]]: 7 Dec 2026: the playful elements were removed at the café's request.
 - [[raw-stays-untouched|Raw stays untouched]]: Files in raw/ can be added but never edited, so any page can be checked against its source.
 - [[text-orders-only|Text orders only]]: 27 Nov 2026: every call button became a text button.
 
@@ -38,4 +38,3 @@
 - [[are-the-ratings-current|Are the ratings current?]]: The Google rating on the site is dated October 2026.
 - [[is-the-live-site-right|Is the live site right?]]: The new home page setup has not been checked on the live address.
 - [[who-keeps-the-cafe-site-current|Who keeps the café site current?]]: Nobody is recorded as confirming hours, menu and holiday changes with the café.
-- [[why-the-plainer-design|Why the plainer design?]]: The reason for removing the playful style was never written down.

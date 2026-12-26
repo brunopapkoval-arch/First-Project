@@ -12,4 +12,4 @@ updated: 2026-12-26
 - One fine-line drawing of a cup, saucer and brownie. No cartoon monkey.
 - The only motion is a fade-in on scroll
 
-The colours and fonts were read from the site's code. The plain style came from [[plainer-design]]. Follow this for anything new on the [[coffee-nook-site]], including [[update-cafe-details]].
+The colours and fonts were read from the site's code. The café asked for the plain style: [[plainer-design]]. Follow this for anything new on the [[coffee-nook-site]], including [[update-cafe-details]].
