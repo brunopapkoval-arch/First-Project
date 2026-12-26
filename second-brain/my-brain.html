@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My second brain</title>
+<meta name="claude:search" content="A living map of a personal markdown wiki, drawn as a glowing gold 3D brain. Each point is a real page and each line a real link. Open a page to read its one-line summary and jump along its links, or watch the tour. Also called a knowledge graph, note graph or vault.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f0a04;--ink:#fff1cf;--soft:#d3b680;--gold:#ffc247;--line:#5a4013;
+--sans:"Schibsted Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl.on{cursor:pointer}
+#names{pointer-events:none}
+header{position:absolute;top:clamp(16px,3.2vw,40px);left:clamp(16px,3.2vw,44px);right:16px;pointer-events:none}
+h1{margin:0;font-weight:600;font-size:clamp(25px,3.3vw,42px);line-height:1.05;letter-spacing:-.02em}
+#card{margin-top:clamp(12px,2vw,26px);width:min(236px,100%);transition:opacity .45s}
+#card.off{opacity:0;visibility:hidden}
+#card p{margin:0}
+#what{color:var(--soft);font-size:14px}
+#name{font-size:20px;font-weight:600;line-height:1.2;color:var(--gold)}
+#path{font:13px/1.6 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+#sum{font-size:15px;line-height:1.4}#sum:not(:empty){margin-top:6px}
+#to{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:6px;pointer-events:auto}
+#to button{all:unset;cursor:pointer;font:13px/1 var(--mono);color:var(--ink);padding:9px 0;border-bottom:1px solid var(--line)}
+#to button:hover{color:var(--gold);border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:3px}
+footer{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(16px,3.2vw,44px) clamp(12px,2vw,24px);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;pointer-events:none}
+#count{display:flex;gap:22px}
+#count div{font-size:15px;color:var(--soft);line-height:1.2}
+#count b{display:block;color:var(--ink);font-weight:600;font-size:clamp(28px,3vw,40px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#raw{text-align:center;font:500 14px/1.35 var(--mono)}
+#raw svg{display:block;margin:0 auto 5px;width:62px;height:auto}
+#raw span{display:block;color:var(--soft);font-weight:400;font-size:13px}
+#ctl{justify-self:end;text-align:right;pointer-events:auto}
+#ctl p{margin:0 0 6px;font-size:13px;color:var(--soft)}
+#ctl button{font:500 15px/1 var(--sans);color:var(--ink);background:#2a1c07;border:1px solid var(--line);border-radius:8px;height:44px;padding:0 16px;margin-left:6px;cursor:pointer;min-width:84px}
+#ctl button:hover{background:#3d290a}
+#no{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+#no[hidden]{display:none}
+@media(max-width:1000px){#to button:nth-child(n+4){display:none}}
+@media(max-width:640px){
+ #card{width:100%}#name{font-size:18px}
+ footer{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+ #raw{grid-column:1/-1;grid-row:1}#ctl p{display:none}#count{gap:16px}
+ #ctl button{min-width:0;padding:0 13px}
+}
+@media(max-height:520px){#to{display:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A turning brain made of 23 glowing notes joined by 58 links"></canvas>
+<canvas id="names" aria-hidden="true"></canvas>
+<header>
+ <h1>Claude Code / Second Brain</h1>
+ <div id="card" class="off">
+  <p id="what">Reading</p><p id="name"></p><p id="path"></p><p id="sum"></p><div id="to"></div>
+ </div>
+</header>
+<footer>
+ <div id="count"><div><b id="np">23</b>pages</div><div><b id="nl">58</b>links</div></div>
+ <div id="raw">
+  <svg viewBox="0 0 62 46" aria-hidden="true"><path d="M3 8a4 4 0 0 1 4-4h15l6 6h27a4 4 0 0 1 4 4v5H3z" fill="#8a5a12"/><path d="M12 7h36v14H12z" fill="#fff1cf"/><path d="M17 11h22M17 15h16" stroke="#b98a35" stroke-width="1.6"/><path d="M3 17h56v22a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#e2a02c"/><path d="M3 17h56v2.2H3z" fill="#ffd57d"/><path d="M27.4 29v-3a3.6 3.6 0 0 1 7.2 0v3" fill="none" stroke="#2a1c07" stroke-width="2"/><rect x="25" y="28.6" width="12" height="9" rx="1.8" fill="#2a1c07"/></svg>
+  raw/<span>read-only</span>
+ </div>
+ <div id="ctl"><p>Drag to turn, tap a note.</p><button id="again">Replay</button><button id="hold">Pause</button></div>
+</footer>
+<div id="no" hidden>This animation needs WebGL 2, which this browser has turned off.</div>
+
+<script id="graph" type="application/json">{"notes":[{"t":"Coffee Nook site","f":"projects","file":"coffee-nook-site.md","sum":"One-page website for Grumpy Monkey's Coffee Nook in Norman Park, Brisbane."},{"t":"Second brain","f":"projects","file":"second-brain.md","sum":"This vault: original sources in raw/, linked pages in wiki/, and a gold map of both."},{"t":"Coffee Nook look","f":"facts","file":"coffee-nook-look.md","sum":"Cream and espresso with a terracotta accent, fine line drawings and plain wording."},{"t":"Coffee Nook menu","f":"facts","file":"coffee-nook-menu.md","sum":"Coffee, breakfast, brownies and dog treats, with a free brownie piece with every coffee."},{"t":"Hosting","f":"facts","file":"hosting.md","sum":"Netlify is set up to serve the Coffee Nook site as the home page."},{"t":"How to order","f":"facts","file":"how-to-order.md","sum":"Orders are by text message only, to 0475 299 855."},{"t":"Location and amenities","f":"facts","file":"location-and-amenities.md","sum":"Shop 2, 46 Hume Street, Norman Park QLD 4170."},{"t":"Opening hours","f":"facts","file":"opening-hours.md","sum":"Mornings only: weekdays 5am to 12pm, weekends 6am to 12pm."},{"t":"Reviews and ratings","f":"facts","file":"reviews-and-ratings.md","sum":"4.7 from 352 Google reviews and 4.8 on Restaurant Guru, as shown on the site."},{"t":"Coffee Nook is the home page","f":"decisions","file":"coffee-nook-is-home-page.md","sum":"26 Dec 2026: the Coffee Nook site became the home page."},{"t":"No price note under the menu","f":"decisions","file":"no-price-note.md","sum":"27 Nov 2026: the note about prices and ordering was removed from under the menu."},{"t":"Only the Norman Park site","f":"decisions","file":"one-cafe-site.md","sum":"27 Nov 2026: the site for a different Grumpy Monkey, in Southampton, was removed."},{"t":"Plainer design","f":"decisions","file":"plainer-design.md","sum":"7 Dec 2026: the playful elements were removed for a plainer, factual site."},{"t":"Raw stays untouched","f":"decisions","file":"raw-stays-untouched.md","sum":"Files in raw/ can be added but never edited, so any page can be checked against its source."},{"t":"Text orders only","f":"decisions","file":"text-orders-only.md","sum":"27 Nov 2026: every call button became a text button."},{"t":"Add a source","f":"playbooks","file":"add-a-source.md","sum":"Put it in raw/, then ask Claude to add it to the brain."},{"t":"Ask the brain","f":"playbooks","file":"ask-the-brain.md","sum":"Ask in plain words; Claude answers from the pages and names them."},{"t":"Update café details","f":"playbooks","file":"update-cafe-details.md","sum":"What to change together when the café's details change."},{"t":"Weekly review","f":"playbooks","file":"weekly-review.md","sum":"Ten minutes a week: add new material, close questions, run the check."},{"t":"Are the ratings current?","f":"questions","file":"are-the-ratings-current.md","sum":"The Google rating on the site is dated October 2026."},{"t":"Is the live site right?","f":"questions","file":"is-the-live-site-right.md","sum":"The new home page setup has not been checked on the live address."},{"t":"Who keeps the café site current?","f":"questions","file":"who-keeps-the-cafe-site-current.md","sum":"Nobody is recorded as confirming hours, menu and holiday changes with the café."},{"t":"Why the plainer design?","f":"questions","file":"why-the-plainer-design.md","sum":"The reason for removing the playful style was never written down."}],"links":[[0,7],[0,3],[0,5],[0,6],[0,8],[0,2],[0,12],[0,4],[0,17],[0,21],[0,19],[1,15],[1,16],[1,18],[1,13],[0,1],[2,12],[2,17],[3,8],[3,10],[3,5],[1,4],[4,9],[4,20],[5,14],[5,7],[6,7],[3,6],[6,11],[7,17],[7,21],[8,19],[0,9],[5,10],[0,11],[8,11],[12,22],[13,15],[13,18],[0,14],[4,15],[15,16],[16,21],[16,22],[5,17],[10,17],[3,17],[8,17],[17,20],[15,18],[18,19],[18,20],[17,19],[0,20],[9,20],[3,21],[17,21],[2,22]]}</script>
+<script>
+{
+const DATA=JSON.parse(document.getElementById('graph').textContent); // real pages, filled in by tools/brain.mjs
+// ---- The vault: edit these names to make it yours ----
+const VAULT={
+ concepts:['Spaced repetition','Compounding notes','Zettelkasten','Atomic notes','Map of content','Backlinks','Working memory','Progressive summary','Context window','Retrieval','Knowledge graph','Mental models','Feedback loops','Deep work','First principles','Second-order effects'],
+ sources:['How to Take Smart Notes','As We May Think','Building a Second Brain','Thinking in Systems','The Extended Mind','Augmenting Human Intellect','A Pattern Language','Make It Stick','Getting Things Done','The Memex','Hypertext history','Evergreen notes'],
+ projects:['Vault redesign','Reading pipeline','Weekly newsletter','Home lab','Garden plan','Course outline','Talk on memory','Photo archive','Language practice','Book draft'],
+ decisions:['Plain markdown only','Raw stays untouched','One idea per page','Link before filing','Names over numbers','Dates in front matter','Cite every claim','Archive, never delete'],
+ 'how-to':['Ingest a source','Write a summary','Merge duplicates','Find orphans','Weekly review','Daily capture','Check for contradictions','Refresh the index','Answer from the wiki','Split a long page'],
+ questions:['What do I reread','Where do ideas stall','Which notes decay','What links surprise me','How do I learn fastest','What is worth keeping','When to stop reading','What is missing']
+};
+const LINKS=504;
+const HUBS=DATA?[]:['Knowledge graph','Atomic notes','Backlinks','Reading pipeline','Ingest a source','The Extended Mind','Weekly review','Raw stays untouched','Mental models','What is missing','Book draft','Thinking in Systems'];
+
+const $=i=>document.getElementById(i);
+let sd=20264;const R=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mix=(a,b,t)=>a+(b-a)*t, cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+
+// ---- Smooth 3D noise ----
+const H=(x,y,z)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,2147483647)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/2147483648-1};
+const N=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),s=t=>t*t*t*(t*(t*6-15)+10),u=s(x-X),v=s(y-Y),w=s(z-Z);
+ const e=k=>mix(mix(H(X,Y,Z+k),H(X+1,Y,Z+k),u),mix(H(X,Y+1,Z+k),H(X+1,Y+1,Z+k),u),v);return mix(e(0),e(1),w)};
+
+// ---- Brain: two hemispheres, temporal lobes, cerebellum, stem (front faces -x) ----
+const P=[];
+for(const s of[-1,1]){
+ P.push({c:[0,.2,s*.33],r:[1.34,.9,.62],low:.66,k:'fold',n:1});
+ P.push({c:[-.3,-.42,s*.52],r:[.78,.32,.33],low:1,k:'fold',n:.32});
+ P.push({c:[.86,-.55,s*.25],r:[.47,.35,.42],low:1,k:'leaf',n:.3});
+}
+P.push({c:[.33,-.78,0],r:[.16,.46,.16],low:1,k:'stem',n:.08});
+const inside=(p,q,g=1)=>{const y=p[1]-q.c[1],ry=q.r[1]*(y<0?q.low:1);return((p[0]-q.c[0])/q.r[0])**2+(y/ry)**2+((p[2]-q.c[2])/q.r[2])**2<g*g};
+const ball=()=>{const z=R()*2-1,a=R()*6.2832,r=Math.sqrt(1-z*z);return[r*Math.cos(a),r*Math.sin(a),z]};
+const DUST=matchMedia('(max-width:640px)').matches?42000:78000,dust=[];
+for(const q of P){const want=DUST*q.n/3.32;
+ for(let k=0,g=0;k<want&&g<want*14;g++){
+  const d=ball(),ry=q.r[1]*(d[1]<0?q.low:1),p=[q.c[0]+d[0]*q.r[0],q.c[1]+d[1]*ry,q.c[2]+d[2]*q.r[2]];
+  if(P.some(o=>o!==q&&inside(p,o,.985)))continue;
+  let b,sh=1;
+  if(q.k==='leaf'){const f=Math.sin(p[1]*62+N(p[0]*3,p[1]*3,p[2]*3)*2.5);b=f>.45?.95:.12}
+  else if(q.k==='stem')b=.35+.4*R();
+  else{const a=N(p[0]*2.1+9,p[1]*2.1,p[2]*2.1),c=N(p[0]*2.1,p[1]*2.1+17,p[2]*2.1+5),f=Math.abs(N(p[0]*4.3+a*1.7,p[1]*4.3+c*1.7,p[2]*4.3+a));
+   b=f<.05?1:f<.11?.45:.1;sh=f<.05?.985:1.012}
+  if(R()>b*.9+.14)continue;
+  let n=[d[0]/q.r[0],d[1]/ry,d[2]/q.r[2]];const l=Math.hypot(...n);
+  dust.push(q.c[0]+(p[0]-q.c[0])*sh,q.c[1]+(p[1]-q.c[1])*sh,q.c[2]+(p[2]-q.c[2])*sh,n[0]/l,n[1]/l,n[2]/l,b,R());k++}
+}
+
+// ---- Notes placed inside the brain, each folder in its own region ----
+sd=4071; // same graph on every screen size
+const HOME={concepts:[-.1,.6,0],sources:[.75,.35,0],projects:[-.85,.25,0],decisions:[-.35,-.35,.35],'how-to':[.35,0,-.35],questions:[.8,-.45,.1],facts:[-.1,.6,0],playbooks:[.35,0,-.35]};
+const notes=[];
+if(DATA)for(const d of DATA.notes)notes.push({...d,to:[]});
+else for(const f in VAULT)for(const t of VAULT[f])notes.push({t,f,hub:HUBS.includes(t),w:HUBS.includes(t)?1.3+R()*.35:.6+R()*.5,to:[],file:t.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.md'});
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+notes.forEach((n,i)=>{let best=-9;for(let k=0;k<160;k++){const p=[R()*2.7-1.35,R()*2.1-1,R()*1.9-.95];
+ if(!P.some(q=>q.k!=='stem'&&inside(p,q,.93)))continue;
+ let m=.6;for(let j=0;j<i;j++)m=Math.min(m,dist(p,notes[j].p));
+ const s=m*1.7-dist(p,HOME[n.f])*.32;if(s>best){best=s;n.p=p}}});
+
+// ---- Exactly 504 unique links: everyone gets three, the strongest pairs fill the rest ----
+const pairs=[],links=new Set();
+if(DATA)DATA.links.forEach(([i,j])=>links.add({i,j}));
+else{for(let i=0;i<notes.length;i++)for(let j=i+1;j<notes.length;j++){const a=notes[i],b=notes[j];
+ pairs.push({i,j,s:a.w*b.w*Math.exp(-dist(a.p,b.p)*.95)*(a.f===b.f?1.7:1)*(.45+R())})}
+pairs.sort((a,b)=>b.s-a.s);
+notes.forEach((_,i)=>pairs.filter(e=>e.i===i||e.j===i).slice(0,3).forEach(e=>links.add(e)));
+for(const e of pairs){if(links.size>=LINKS)break;links.add(e)}}
+const L=[...links];
+L.forEach(e=>{notes[e.i].to.push(e.j);notes[e.j].to.push(e.i)});
+if(DATA)[...notes].sort((a,b)=>b.to.length-a.to.length).slice(0,10).forEach(n=>{n.hub=true;HUBS.push(n.t)});
+notes.forEach(n=>n.to.sort((a,b)=>notes[b].to.length-notes[a].to.length));
+// Birth times: pages wake outward from the stem, links once both ends exist
+const STEM=[.33,-.7,0],BUILD=11.5;
+[...notes].sort((a,b)=>dist(a.p,STEM)-dist(b.p,STEM)).forEach((n,k)=>n.b=.7+(k/Math.max(1,notes.length-1))**.85*5);
+L.forEach(e=>e.b=Math.max(notes[e.i].b,notes[e.j].b)+.15+R()*1.7);
+const nb=notes.map(n=>n.b).sort((a,b)=>a-b),lb=L.map(e=>e.b).sort((a,b)=>a-b);
+const upto=(a,t)=>{let k=0;while(k<a.length&&a[k]<=t)k++;return k};
+
+const maxd=Math.max(...notes.map(n=>n.to.length)),mind=DATA?1:6,size=n=>cl((n.to.length-mind)/Math.max(1,maxd-mind));
+const GLOW=Math.min(1.1,.36*(504/Math.max(1,L.length))**.45).toFixed(3);
+// ---- WebGL ----
+const cv=$('gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
+if(!gl){$('no').hidden=false}else{
+const CAM=`#version 300 es
+precision highp float;
+uniform vec4 uC;uniform vec4 uV;uniform vec2 uR;uniform float uT,uB,uF,uM,uFt,uD;uniform vec3 uFp;
+vec3 rot(vec3 p){p=vec3(uC.x*p.x+uC.y*p.z,p.y,-uC.y*p.x+uC.x*p.z);return vec3(p.x,uC.z*p.y-uC.w*p.z,uC.w*p.y+uC.z*p.z);}
+vec4 cam(vec3 p){vec3 q=rot(p);float w=uV.z-q.z;return vec4(q.x*uV.x+uV.w*0.,q.y*uV.y+uV.w*w,0.,w);}
+float shell(vec3 p){float d=distance(p,uFp)-uFt*1.15;return exp(-d*d*90.)*exp(-uFt*1.1)*uM;}
+`;
+const FR=`#version 300 es
+precision highp float;out vec4 o;uniform float uT,uD;uniform vec2 uR;
+`;
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+ gl.linkProgram(p);const u={};for(const n of['uC','uV','uR','uT','uB','uF','uM','uFt','uD','uFp','uS','uE1','uE2'])u[n]=gl.getUniformLocation(p,n);return{p,u}};
+const mesh=(data,pr,at)=>{const va=gl.createVertexArray(),st=at.reduce((s,a)=>s+a[1],0);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+ let o=0;for(const[n,s]of at){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,st*4,o*4)}o+=s}return{va,n:data.length/st}};
+
+const back=prog(`#version 300 es
+in vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}`,FR+`in vec2 v;uniform vec4 uV;
+void main(){vec2 p=vec2(v.x*uR.x/uR.y,v.y-uV.w);float k=exp(-dot(p,p)*1.5);float l=exp(-pow(v.y+1.1,2.)*7.)*exp(-p.x*p.x*2.);
+vec3 c=vec3(.059,.039,.016)+vec3(.15,.082,.018)*k+vec3(.10,.05,.008)*l;
+float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);o=vec4(c+(g-.5)/160.,1.);}`);
+const backM=mesh([-1,-1,3,-1,-1,3],back,[['a',2]]);
+
+const du=prog(CAM+`in vec3 p,n;in float b,r;out vec3 c;
+void main(){vec4 q=cam(p);vec3 m=rot(n);gl_Position=q;
+float rim=pow(1.-abs(m.z),2.2),front=smoothstep(-.5,.6,m.z);
+float d=distance(p,vec3(.33,-1.2,0.))/2.6,born=smoothstep(d*5.,d*5.+1.2,uB+.9),edge=born*exp(-max(uB+.9-d*5.-1.,0.)*1.6);
+float tw=.75+.25*sin(uT*(.6+r*1.7)+r*40.);
+float s=shell(p);
+float a=(b*(.12+.62*front)+rim*.5*(b*.6+.4))*tw*born*(1.-uM*.28)+edge*.45+s*(.35+b);
+c=mix(vec3(.82,.42,.08),vec3(1.,.80,.40),clamp(b*.55+rim*.35+s+edge,0.,1.))*a;
+gl_PointSize=uD*(1.35+b*.85+s*1.6)*5./q.w;}`,FR+`in vec3 c;void main(){vec2 d=gl_PointCoord-.5;o=vec4(c*smoothstep(.5,.15,length(d)),1.);}`);
+const duM=mesh(dust,du,[['p',3],['n',3],['b',1],['r',1]]);
+
+const SEG=20,rib=[];
+L.forEach(e=>{const a=notes[e.i].p,b=notes[e.j].p,m=a.map((x,k)=>(x+b[k])/2),d=dist(a,b),g=.10+R()*.16,c=[m[0]*(1+g*d*.5)+(R()-.5)*.2*d,(m[1]+.0)*(1+g*d)+.12*d,m[2]*(1+g*d)+(R()-.5)*.3*d],s=R();
+ const V=(t,k)=>rib.push(...a,...b,...c,t,k,e.b,s,e.i,e.j);
+ for(let i=0;i<SEG;i++){const t=i/SEG,u=(i+1)/SEG;V(t,-1);V(t,1);V(u,-1);V(u,-1);V(t,1);V(u,1)}});
+const li=prog(CAM+`in vec3 a,b,c;in vec4 k;in vec2 e;out float t,s,g,h,sd,z;
+vec3 bz(float t){return mix(mix(a,c,t),mix(c,b,t),t);}
+void main(){t=k.x;s=k.y;sd=k.w;vec4 q=cam(bz(t)),r=cam(bz(t+.02));
+vec2 d=normalize((r.xy/r.w-q.xy/q.w)*uR+1e-5);float fa=step(abs(e.x-uF),.5),fb=step(abs(e.y-uF),.5);h=(fa+fb)*uM;
+if(fb>.5&&uM>0.)t=1.-t;
+float W=uD*(3.6+h*2.8)*5./q.w;gl_Position=q+vec4(vec2(-d.y,d.x)*s*W/uR*q.w,0.,0.);
+g=(uB-k.z)/.9;z=clamp((6.2-q.w)/2.4,.25,1.);if(fb>.5&&uM>0.)g=g>1.?g:9.;}`,FR+`in float t,s,g,h,sd,z;uniform float uM,uFt;
+void main(){if(g<=0.||t>g)discard;float r=abs(s),core=exp(-r*r*14.),halo=exp(-r*r*3.2)*.22;
+float tip=g<1.1?exp(-(g-t)*14.)*1.5:0.;
+float x=fract(uT*(.10+sd*.10)+sd*7.)*1.9,d=x-t,pu=step(0.,d)*exp(-d*16.)*step(.52,sd);
+float y=fract(uFt*.55+sd*.35)*1.35,f=y-t,ph=step(0.,f)*exp(-f*7.)*step(.5,h);
+float reach=smoothstep(t*.9,t*.9+.25,uFt);
+float a=(${GLOW}+pu*1.5*(1.-uM*.6))*z*(1.-uM*.68)+tip+step(.01,h)*h*(.42*reach+ph*1.1*reach);
+vec3 c=mix(vec3(.95,.52,.11),vec3(1.,.87,.55),clamp(pu+tip+ph*h+h*.35,0.,1.));
+o=vec4(c*a*(core+halo),1.);}`);
+const liM=mesh(rib,li,[['a',3],['b',3],['c',3],['k',4],['e',2]]);
+
+
+const no=prog(CAM+`in vec3 p;in vec3 k;in float id;out float g,sz,h,z,sd;out vec2 px;uniform sampler2D uX;
+void main(){vec4 q=cam(p);gl_Position=q;float age=uB-k.y;g=smoothstep(0.,.35,age);float pop=exp(-max(age,0.)*2.6)*step(0.,age);
+h=step(abs(id-uF),.5)*uM;sd=k.z;z=clamp((6.3-q.w)/2.3,.4,1.);
+sz=uD*(3.6+k.x*7.5+h*5.)*5./q.w*(1.+pop*.9);h+=pop*.6;h+=.10*sin(uT*1.3+sd*30.);
+gl_PointSize=sz*7.;}`,FR+`in float g,sz,h,z,sd;
+void main(){if(g<=0.)discard;vec2 p=(gl_PointCoord-.5)*7.;float r=length(p);
+vec2 b=abs(p)-vec2(.60,.78);float px=1./sz;
+float page=1.-smoothstep(-px,px,max(b.x,b.y));page*=smoothstep(-px,px,1.10-(p.x-p.y)*1.0+.0);
+float ln=sz>uD*6.?step(abs(p.x+.06),.38)*(1.-smoothstep(.055,.055+px*1.5,min(min(abs(p.y+.28),abs(p.y)),abs(p.y-.28)))):0.;
+float fall=max(0.,1.-r/3.5);float halo=(.16/(r*r*.55+.18))*fall*fall;
+vec3 c=vec3(1.,.60,.15)*halo*(.8+max(h,0.)*.7)+mix(vec3(1.,.76,.33),vec3(1.,.95,.80),clamp(.35+h,0.,1.))*page*(1.-ln*.75);
+o=vec4(c*g*z,1.);}`);
+const noM=mesh(notes.flatMap((n,i)=>[...n.p,size(n),n.b,R(),i]),no,[['p',3],['k',3],['id',1]]);
+
+const st=prog(CAM+`in vec2 a;uniform vec2 uS,uE1,uE2;out float al;
+void main(){float t=fract(uT*.13+a.x),i=1.-t;vec2 p1=vec2(uS.x,mix(uS.y,uE1.y,.7));
+vec2 q=i*i*i*uS+3.*i*i*t*p1+3.*i*t*t*uE1+t*t*t*uE2;
+float sw=(a.y-.5)*(.02+.10*sin(t*3.1416)*i);q.x+=(sw+sin(t*9.+a.y*30.+uT*.6)*.008*i)*uR.y/uR.x;
+gl_Position=vec4(q,0.,1.);al=smoothstep(0.,.08,t)*smoothstep(1.,.72,t);gl_PointSize=uD*(3.+a.y*5.)*(1.15-t*.5);}`,FR+`in float al;
+void main(){vec2 p=(gl_PointCoord-.5)*2.;float g=1.-smoothstep(.0,1.,length(p));vec2 b=abs(p)-vec2(.34,.46);float s=1.-smoothstep(-.08,.08,max(b.x,b.y));
+o=vec4((vec3(1.,.62,.18)*g*.5+vec3(1.,.86,.52)*s*.7)*al,1.);}`);
+const stM=mesh(Array.from({length:110},(_,i)=>[(i+R())/110,R()]).flat(),st,[['a',2]]);
+
+// ---- State ----
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let W=1,Hh=1,D=1,yaw=.35,pit=.10,vy=0,drag=null,moved=0,hover=-1,pin=-1,focus=-1,mixF=0,ft=9,next=-1,build=calm.matches?99:0,time=20,held=calm.matches,seen=[],tour=0,last=0,S=[0,-.8],C=null;
+const names=$('names'),cx=names.getContext('2d');
+const fit=()=>{W=innerWidth;Hh=innerHeight;D=Math.min(devicePixelRatio||1,2);for(const c of[cv,names]){c.width=W*D;c.height=Hh*D}
+ const r=$('raw').getBoundingClientRect();S=[(r.left+r.width/2)/W*2-1,1-(r.top+6)/Hh*2]};
+const setCam=()=>{const sway=calm.matches?0:.62*Math.sin(time*.11),y=yaw+sway,asp=W/Hh,tall=W<=640;
+ const f=Math.min(3.7,3.12*asp),off=tall?.01:W<1000?-.02:.03;
+ C={y:[Math.cos(y),Math.sin(y)],p:[Math.cos(pit),Math.sin(pit)],fx:f/asp,fy:f,d:5.4,off}};
+const proj=p=>{const x=C.y[0]*p[0]+C.y[1]*p[2],z=-C.y[1]*p[0]+C.y[0]*p[2],y=C.p[0]*p[1]-C.p[1]*z,q=C.p[1]*p[1]+C.p[0]*z,w=C.d-q;return[x*C.fx/w,y*C.fy/w+C.off,w]};
+const use=(pr,m,mode)=>{const u=pr.u;gl.useProgram(pr.p);gl.uniform4f(u.uC,...C.y,...C.p);gl.uniform4f(u.uV,C.fx,C.fy,C.d,C.off);gl.uniform2f(u.uR,W*D,Hh*D);gl.uniform1f(u.uT,time);gl.uniform1f(u.uB,build);gl.uniform1f(u.uF,focus);gl.uniform1f(u.uM,mixF);gl.uniform1f(u.uFt,ft);gl.uniform1f(u.uD,D);
+ if(u.uFp)gl.uniform3f(u.uFp,...(focus>=0?notes[focus].p:[0,0,0]));
+ if(u.uS){gl.uniform2f(u.uS,...S);gl.uniform2f(u.uE1,...proj([.33,-1.2,0]).slice(0,2));gl.uniform2f(u.uE2,...proj([.22,-.35,0]).slice(0,2))}
+ gl.bindVertexArray(m.va);gl.drawArrays(mode,0,m.n)};
+
+const card=i=>{const n=notes[i];$('what').textContent=pin>=0||hover>=0?'Open note':'Claude is reading';$('name').textContent=n.t;$('path').textContent=`wiki/${n.f}/${n.file}`;$('sum').textContent=n.sum||'';$('what').textContent+=`, ${n.to.length} links`;
+ $('to').replaceChildren(...n.to.slice(0,5).map(j=>{const b=document.createElement('button');b.textContent=`[[${notes[j].t}]]`;b.onclick=()=>{pin=j;hover=-1};return b}));$('card').classList.remove('off')};
+
+const label=()=>{cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,Hh);if(build<1)return;
+ const near=focus>=0?new Set(notes[focus].to.slice(0,W<700?5:9)):new Set(),small=W<700,list=[];
+ notes.forEach((n,i)=>{const q=n.s=proj(n.p);n.x=(q[0]+1)/2*W;n.y=(1-q[1])/2*Hh;
+  let a=0;if(n.hub&&(!small||HUBS.indexOf(n.t)<6))a=cl((6.1-q[2])/1.3,.0,.85)*(1-mixF);
+  if(near.has(i))a=Math.max(a,mixF*.9*cl(ft*1.4-.4));if(i===focus)a=Math.max(a,mixF);
+  a*=cl((build-n.b-.4)*2);if(a>.12)list.push({n,a,k:i===focus?9:near.has(i)?a*mixF+1:a})});
+ list.sort((a,b)=>b.k-a.k);const box=[$('card'),document.querySelector('h1'),$('raw')].map(e=>e.getBoundingClientRect()).map(r=>[r.left-4,r.top-4,r.right+4,r.bottom+4]);
+ cx.textBaseline='middle';
+ for(const{n,a,k}of list){const big=k===9;cx.font=`${big?600:500} ${big?17:13.5}px "Schibsted Grotesk",system-ui,sans-serif`;
+  const w=cx.measureText(n.t).width,g=9+size(n)*8,h=big?12:9;let put=null;
+  for(const x of[n.x+g,n.x-g-w]){const b=[x-3,n.y-h,x+w+3,n.y+h];if(b[0]<8||b[2]>W-8)continue;if(!box.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])){put=b;break}}
+  if(!put)continue;box.push(put);cx.globalAlpha=a;cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='rgba(20,12,3,.8)';cx.strokeText(n.t,put[0]+3,n.y);cx.fillStyle=big?'#fff6de':'#ffe2a0';cx.fillText(n.t,put[0]+3,n.y)}
+ cx.globalAlpha=1};
+
+const step=dt=>{
+ if(!held){time+=dt;build+=dt;tour+=dt}
+ if(!drag){yaw+=vy*dt;vy*=Math.exp(-dt*2.5)}
+ // Who is lit: a pinned or hovered note first, otherwise the tour walks link by link
+ let want=hover>=0?hover:pin;
+ if(want<0&&build>BUILD){if(next<0||tour>8.6){tour=0;const from=next<0?notes.findIndex(n=>n.t===(DATA?HUBS[0]:'Knowledge graph')):next;
+   next=next<0?from:notes[from].to.find(j=>!seen.includes(j))??notes[from].to[0];seen.push(next);if(seen.length>Math.min(30,notes.length*.7))seen.shift()}
+  want=tour<6?next:-1}
+ if(want!==focus){mixF-=dt*4;if(mixF<=0||focus<0){mixF=0;focus=want;ft=0;if(want>=0)card(want);else $('card').classList.add('off')}}
+ else if(focus>=0){mixF=Math.min(1,mixF+dt*2.6);ft+=dt}
+ if(calm.matches&&focus>=0&&ft<1.5)ft=1.5;
+};
+const draw=()=>{setCam();gl.viewport(0,0,W*D,Hh*D);gl.disable(gl.BLEND);use(back,backM,gl.TRIANGLES);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);use(du,duM,gl.POINTS);use(li,liM,gl.TRIANGLES);use(st,stM,gl.POINTS);use(no,noM,gl.POINTS);
+ $('np').textContent=upto(nb,build);$('nl').textContent=upto(lb,build);label()};
+const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(loop)};
+
+// ---- Input ----
+const pick=(x,y,r)=>{let b=-1,m=r;notes.forEach((n,i)=>{if(n.x===undefined||build<n.b)return;const d=Math.hypot(n.x-x,n.y-y)-(5.4-n.s[2])*2;if(d<m){m=d;b=i}});return b};
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];moved=0;vy=0;hover=-1;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(drag){const x=e.clientX-drag[0],y=e.clientY-drag[1];moved+=Math.abs(x)+Math.abs(y);if(moved>5){yaw+=x*.006;vy=x*.12;pit=cl(pit+y*.005,-.7,1.1)}drag=[e.clientX,e.clientY]}
+ else if(e.pointerType==='mouse'){hover=pick(e.clientX,e.clientY,16);cv.classList.toggle('on',hover>=0)}};
+cv.onpointerup=e=>{if(drag&&moved<=5){const i=pick(e.clientX,e.clientY,26);pin=i===pin?-1:i;if(pin<0)tour=0}drag=null};
+cv.onpointercancel=()=>drag=null;cv.onpointerleave=()=>hover=-1;
+const say=()=>$('hold').textContent=held?'Play':'Pause';
+$('hold').onclick=()=>{held=!held;say()};
+$('again').onclick=()=>{build=0;pin=hover=next=focus=-1;mixF=0;ft=9;tour=0;seen=[];held=false;$('card').classList.add('off');say()};
+addEventListener('resize',fit);document.fonts?.ready.then(fit);
+say();fit();requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>

@@ -23,6 +23,7 @@ h1{margin:0;font-weight:600;font-size:clamp(25px,3.3vw,42px);line-height:1.05;le
 #what{color:var(--soft);font-size:14px}
 #name{font-size:20px;font-weight:600;line-height:1.2;color:var(--gold)}
 #path{font:13px/1.6 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+#sum{font-size:15px;line-height:1.4}#sum:not(:empty){margin-top:6px}
 #to{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:6px;pointer-events:auto}
 #to button{all:unset;cursor:pointer;font:13px/1 var(--mono);color:var(--ink);padding:9px 0;border-bottom:1px solid var(--line)}
 #to button:hover{color:var(--gold);border-color:var(--gold)}
@@ -56,7 +57,7 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(16px,3.2vw,44px
 <header>
  <h1>Claude Code / Second Brain</h1>
  <div id="card" class="off">
-  <p id="what">Reading</p><p id="name"></p><p id="path"></p><div id="to"></div>
+  <p id="what">Reading</p><p id="name"></p><p id="path"></p><p id="sum"></p><div id="to"></div>
  </div>
 </header>
 <footer>
@@ -69,8 +70,10 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(16px,3.2vw,44px
 </footer>
 <div id="no" hidden>This animation needs WebGL 2, which this browser has turned off.</div>
 
+<script id="graph" type="application/json">null</script>
 <script>
 {
+const DATA=JSON.parse(document.getElementById('graph').textContent); // real pages, filled in by tools/brain.mjs
 // ---- The vault: edit these names to make it yours ----
 const VAULT={
  concepts:['Spaced repetition','Compounding notes','Zettelkasten','Atomic notes','Map of content','Backlinks','Working memory','Progressive summary','Context window','Retrieval','Knowledge graph','Mental models','Feedback loops','Deep work','First principles','Second-order effects'],
@@ -81,7 +84,7 @@ const VAULT={
  questions:['What do I reread','Where do ideas stall','Which notes decay','What links surprise me','How do I learn fastest','What is worth keeping','When to stop reading','What is missing']
 };
 const LINKS=504;
-const HUBS=['Knowledge graph','Atomic notes','Backlinks','Reading pipeline','Ingest a source','The Extended Mind','Weekly review','Raw stays untouched','Mental models','What is missing','Book draft','Thinking in Systems'];
+const HUBS=DATA?[]:['Knowledge graph','Atomic notes','Backlinks','Reading pipeline','Ingest a source','The Extended Mind','Weekly review','Raw stays untouched','Mental models','What is missing','Book draft','Thinking in Systems'];
 
 const $=i=>document.getElementById(i);
 let sd=20264;const R=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -119,9 +122,10 @@ for(const q of P){const want=DUST*q.n/3.32;
 
 // ---- Notes placed inside the brain, each folder in its own region ----
 sd=4071; // same graph on every screen size
-const HOME={concepts:[-.1,.6,0],sources:[.75,.35,0],projects:[-.85,.25,0],decisions:[-.35,-.35,.35],'how-to':[.35,0,-.35],questions:[.8,-.45,.1]};
+const HOME={concepts:[-.1,.6,0],sources:[.75,.35,0],projects:[-.85,.25,0],decisions:[-.35,-.35,.35],'how-to':[.35,0,-.35],questions:[.8,-.45,.1],facts:[-.1,.6,0],playbooks:[.35,0,-.35]};
 const notes=[];
-for(const f in VAULT)for(const t of VAULT[f])notes.push({t,f,hub:HUBS.includes(t),w:HUBS.includes(t)?1.3+R()*.35:.6+R()*.5,to:[],file:t.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.md'});
+if(DATA)for(const d of DATA.notes)notes.push({...d,to:[]});
+else for(const f in VAULT)for(const t of VAULT[f])notes.push({t,f,hub:HUBS.includes(t),w:HUBS.includes(t)?1.3+R()*.35:.6+R()*.5,to:[],file:t.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.md'});
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 notes.forEach((n,i)=>{let best=-9;for(let k=0;k<160;k++){const p=[R()*2.7-1.35,R()*2.1-1,R()*1.9-.95];
  if(!P.some(q=>q.k!=='stem'&&inside(p,q,.93)))continue;
@@ -129,23 +133,26 @@ notes.forEach((n,i)=>{let best=-9;for(let k=0;k<160;k++){const p=[R()*2.7-1.35,R
  const s=m*1.7-dist(p,HOME[n.f])*.32;if(s>best){best=s;n.p=p}}});
 
 // ---- Exactly 504 unique links: everyone gets three, the strongest pairs fill the rest ----
-const pairs=[];
-for(let i=0;i<notes.length;i++)for(let j=i+1;j<notes.length;j++){const a=notes[i],b=notes[j];
+const pairs=[],links=new Set();
+if(DATA)DATA.links.forEach(([i,j])=>links.add({i,j}));
+else{for(let i=0;i<notes.length;i++)for(let j=i+1;j<notes.length;j++){const a=notes[i],b=notes[j];
  pairs.push({i,j,s:a.w*b.w*Math.exp(-dist(a.p,b.p)*.95)*(a.f===b.f?1.7:1)*(.45+R())})}
 pairs.sort((a,b)=>b.s-a.s);
-const links=new Set();
 notes.forEach((_,i)=>pairs.filter(e=>e.i===i||e.j===i).slice(0,3).forEach(e=>links.add(e)));
-for(const e of pairs){if(links.size>=LINKS)break;links.add(e)}
+for(const e of pairs){if(links.size>=LINKS)break;links.add(e)}}
 const L=[...links];
 L.forEach(e=>{notes[e.i].to.push(e.j);notes[e.j].to.push(e.i)});
+if(DATA)[...notes].sort((a,b)=>b.to.length-a.to.length).slice(0,10).forEach(n=>{n.hub=true;HUBS.push(n.t)});
 notes.forEach(n=>n.to.sort((a,b)=>notes[b].to.length-notes[a].to.length));
 // Birth times: pages wake outward from the stem, links once both ends exist
 const STEM=[.33,-.7,0],BUILD=11.5;
-[...notes].sort((a,b)=>dist(a.p,STEM)-dist(b.p,STEM)).forEach((n,k)=>n.b=.7+(k/63)**.85*5);
+[...notes].sort((a,b)=>dist(a.p,STEM)-dist(b.p,STEM)).forEach((n,k)=>n.b=.7+(k/Math.max(1,notes.length-1))**.85*5);
 L.forEach(e=>e.b=Math.max(notes[e.i].b,notes[e.j].b)+.15+R()*1.7);
 const nb=notes.map(n=>n.b).sort((a,b)=>a-b),lb=L.map(e=>e.b).sort((a,b)=>a-b);
 const upto=(a,t)=>{let k=0;while(k<a.length&&a[k]<=t)k++;return k};
 
+const maxd=Math.max(...notes.map(n=>n.to.length)),mind=DATA?1:6,size=n=>cl((n.to.length-mind)/Math.max(1,maxd-mind));
+const GLOW=Math.min(1.1,.36*(504/Math.max(1,L.length))**.45).toFixed(3);
 // ---- WebGL ----
 const cv=$('gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
 if(!gl){$('no').hidden=false}else{
@@ -198,12 +205,12 @@ float tip=g<1.1?exp(-(g-t)*14.)*1.5:0.;
 float x=fract(uT*(.10+sd*.10)+sd*7.)*1.9,d=x-t,pu=step(0.,d)*exp(-d*16.)*step(.52,sd);
 float y=fract(uFt*.55+sd*.35)*1.35,f=y-t,ph=step(0.,f)*exp(-f*7.)*step(.5,h);
 float reach=smoothstep(t*.9,t*.9+.25,uFt);
-float a=(.36+pu*1.5*(1.-uM*.6))*z*(1.-uM*.68)+tip+step(.01,h)*h*(.42*reach+ph*1.1*reach);
+float a=(${GLOW}+pu*1.5*(1.-uM*.6))*z*(1.-uM*.68)+tip+step(.01,h)*h*(.42*reach+ph*1.1*reach);
 vec3 c=mix(vec3(.95,.52,.11),vec3(1.,.87,.55),clamp(pu+tip+ph*h+h*.35,0.,1.));
 o=vec4(c*a*(core+halo),1.);}`);
 const liM=mesh(rib,li,[['a',3],['b',3],['c',3],['k',4],['e',2]]);
 
-const maxd=Math.max(...notes.map(n=>n.to.length));
+
 const no=prog(CAM+`in vec3 p;in vec3 k;in float id;out float g,sz,h,z,sd;out vec2 px;uniform sampler2D uX;
 void main(){vec4 q=cam(p);gl_Position=q;float age=uB-k.y;g=smoothstep(0.,.35,age);float pop=exp(-max(age,0.)*2.6)*step(0.,age);
 h=step(abs(id-uF),.5)*uM;sd=k.z;z=clamp((6.3-q.w)/2.3,.4,1.);
@@ -216,7 +223,7 @@ float ln=sz>uD*6.?step(abs(p.x+.06),.38)*(1.-smoothstep(.055,.055+px*1.5,min(min
 float fall=max(0.,1.-r/3.5);float halo=(.16/(r*r*.55+.18))*fall*fall;
 vec3 c=vec3(1.,.60,.15)*halo*(.8+max(h,0.)*.7)+mix(vec3(1.,.76,.33),vec3(1.,.95,.80),clamp(.35+h,0.,1.))*page*(1.-ln*.75);
 o=vec4(c*g*z,1.);}`);
-const noM=mesh(notes.flatMap((n,i)=>[...n.p,cl((n.to.length-6)/(maxd-6)),n.b,R(),i]),no,[['p',3],['k',3],['id',1]]);
+const noM=mesh(notes.flatMap((n,i)=>[...n.p,size(n),n.b,R(),i]),no,[['p',3],['k',3],['id',1]]);
 
 const st=prog(CAM+`in vec2 a;uniform vec2 uS,uE1,uE2;out float al;
 void main(){float t=fract(uT*.13+a.x),i=1.-t;vec2 p1=vec2(uS.x,mix(uS.y,uE1.y,.7));
@@ -242,7 +249,7 @@ const use=(pr,m,mode)=>{const u=pr.u;gl.useProgram(pr.p);gl.uniform4f(u.uC,...C.
  if(u.uS){gl.uniform2f(u.uS,...S);gl.uniform2f(u.uE1,...proj([.33,-1.2,0]).slice(0,2));gl.uniform2f(u.uE2,...proj([.22,-.35,0]).slice(0,2))}
  gl.bindVertexArray(m.va);gl.drawArrays(mode,0,m.n)};
 
-const card=i=>{const n=notes[i];$('what').textContent=pin>=0||hover>=0?'Open note':'Claude is reading';$('name').textContent=n.t;$('path').textContent=`wiki/${n.f}/${n.file}`;$('what').textContent+=`, ${n.to.length} links`;
+const card=i=>{const n=notes[i];$('what').textContent=pin>=0||hover>=0?'Open note':'Claude is reading';$('name').textContent=n.t;$('path').textContent=`wiki/${n.f}/${n.file}`;$('sum').textContent=n.sum||'';$('what').textContent+=`, ${n.to.length} links`;
  $('to').replaceChildren(...n.to.slice(0,5).map(j=>{const b=document.createElement('button');b.textContent=`[[${notes[j].t}]]`;b.onclick=()=>{pin=j;hover=-1};return b}));$('card').classList.remove('off')};
 
 const label=()=>{cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,Hh);if(build<1)return;
@@ -254,7 +261,7 @@ const label=()=>{cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,Hh);if(build<1)
  list.sort((a,b)=>b.k-a.k);const box=[$('card'),document.querySelector('h1'),$('raw')].map(e=>e.getBoundingClientRect()).map(r=>[r.left-4,r.top-4,r.right+4,r.bottom+4]);
  cx.textBaseline='middle';
  for(const{n,a,k}of list){const big=k===9;cx.font=`${big?600:500} ${big?17:13.5}px "Schibsted Grotesk",system-ui,sans-serif`;
-  const w=cx.measureText(n.t).width,g=9+cl((n.to.length-6)/(maxd-6))*8,h=big?12:9;let put=null;
+  const w=cx.measureText(n.t).width,g=9+size(n)*8,h=big?12:9;let put=null;
   for(const x of[n.x+g,n.x-g-w]){const b=[x-3,n.y-h,x+w+3,n.y+h];if(b[0]<8||b[2]>W-8)continue;if(!box.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])){put=b;break}}
   if(!put)continue;box.push(put);cx.globalAlpha=a;cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='rgba(20,12,3,.8)';cx.strokeText(n.t,put[0]+3,n.y);cx.fillStyle=big?'#fff6de':'#ffe2a0';cx.fillText(n.t,put[0]+3,n.y)}
  cx.globalAlpha=1};
@@ -264,8 +271,8 @@ const step=dt=>{
  if(!drag){yaw+=vy*dt;vy*=Math.exp(-dt*2.5)}
  // Who is lit: a pinned or hovered note first, otherwise the tour walks link by link
  let want=hover>=0?hover:pin;
- if(want<0&&build>BUILD){if(next<0||tour>8.6){tour=0;const from=next<0?notes.findIndex(n=>n.t==='Knowledge graph'):next;
-   next=next<0?from:notes[from].to.find(j=>!seen.includes(j))??notes[from].to[0];seen.push(next);if(seen.length>30)seen.shift()}
+ if(want<0&&build>BUILD){if(next<0||tour>8.6){tour=0;const from=next<0?notes.findIndex(n=>n.t===(DATA?HUBS[0]:'Knowledge graph')):next;
+   next=next<0?from:notes[from].to.find(j=>!seen.includes(j))??notes[from].to[0];seen.push(next);if(seen.length>Math.min(30,notes.length*.7))seen.shift()}
   want=tour<6?next:-1}
  if(want!==focus){mixF-=dt*4;if(mixF<=0||focus<0){mixF=0;focus=want;ft=0;if(want>=0)card(want);else $('card').classList.add('off')}}
  else if(focus>=0){mixF=Math.min(1,mixF+dt*2.6);ft+=dt}
