@@ -1,4 +1,9 @@
-# Budget planner at the site root, Coffee Nook site at /grumpy-monkey-coffee-nook/
+# Coffee Nook site at the site root; its old address redirects there
 [build]
-  publish = "dist"
-  command = "rm -rf dist && mkdir dist && cp -R budget-planner/. dist/ && cp -R grumpy-monkey-coffee-nook dist/"
+  publish = "grumpy-monkey-coffee-nook"
+  command = ""
+
+[[redirects]]
+  from = "/grumpy-monkey-coffee-nook/*"
+  to = "/"
+  status = 301
