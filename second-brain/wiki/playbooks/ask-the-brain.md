@@ -7,4 +7,4 @@ updated: 2026-12-26
 
 # Ask the brain
 
-Try "what have we decided about the café site?" or "what is still open?". If the pages do not hold the answer, Claude says so. An answer worth keeping becomes a page through [[add-a-source]]. Good first questions: [[who-keeps-the-cafe-site-current]] and [[is-the-live-site-right]]. Part of [[second-brain]].
+Try "what have we decided about the café site?" or "what is still open?". If the pages do not hold the answer, Claude says so. An answer worth keeping becomes a page through [[add-a-source]]. Good first questions: [[has-the-cafe-approved-the-site]] and [[is-the-live-site-right]]. Part of [[second-brain]].

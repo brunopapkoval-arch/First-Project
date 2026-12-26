@@ -1,6 +1,6 @@
 # Index
 
-22 pages, 56 links. Built by `tools/brain.mjs`.
+22 pages, 55 links. Built by `tools/brain.mjs`.
 
 ## Projects
 
@@ -30,11 +30,11 @@
 
 - [[add-a-source|Add a source]]: Put it in raw/, then ask Claude to add it to the brain.
 - [[ask-the-brain|Ask the brain]]: Ask in plain words; Claude answers from the pages and names them.
-- [[update-cafe-details|Update café details]]: What to change together when the café's details change.
+- [[update-cafe-details|Update café details]]: The café messages when hours or menu change; this is what to update together.
 - [[weekly-review|Weekly review]]: Ten minutes a week: add new material, close questions, run the check.
 
 ## Questions
 
 - [[are-the-ratings-current|Are the ratings current?]]: The Google rating on the site is dated October 2026.
+- [[has-the-cafe-approved-the-site|Has the café approved the site?]]: The café asked for the plainer design, but its approval of the finished site is not recorded.
 - [[is-the-live-site-right|Is the live site right?]]: The new home page setup has not been checked on the live address.
-- [[who-keeps-the-cafe-site-current|Who keeps the café site current?]]: Nobody is recorded as confirming hours, menu and holiday changes with the café.

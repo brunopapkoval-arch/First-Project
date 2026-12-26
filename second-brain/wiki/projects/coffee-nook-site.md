@@ -14,4 +14,4 @@ A single HTML file, `grumpy-monkey-coffee-nook/index.html`, with menu, hours, re
 - Where it lives: [[hosting]]
 - To change it: [[update-cafe-details]]
 
-Open: [[who-keeps-the-cafe-site-current]], [[are-the-ratings-current]].
+Open: [[has-the-cafe-approved-the-site]], [[are-the-ratings-current]].

@@ -11,4 +11,4 @@ updated: 2026-12-26
 - Saturday and Sunday: 6am to 12pm
 - Closed Christmas Day and New Year's Day. Boxing Day: open for takeaway.
 
-The site shows an open or closed label worked out in Brisbane time. The hours appear in both the table and the script, so change both: see [[update-cafe-details]]. Holiday hours can change, which is part of [[who-keeps-the-cafe-site-current]]. Part of [[coffee-nook-site]].
+The site shows an open or closed label worked out in Brisbane time. The hours appear in both the table and the script, so change both: see [[update-cafe-details]]. Holiday hours can change, and the café sends a message when they do. Part of [[coffee-nook-site]].
